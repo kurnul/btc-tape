@@ -1,4 +1,4 @@
-import { start as goLive, onAir, breaking } from './anchor.js';
+import { start as goLive, onAir } from './anchor.js';
 const $ = i => document.getElementById(i);
 const el = (t, a = {}, ...k) => { const n = document.createElement(t); for (const [q, v] of Object.entries(a)) if (v != null && v !== false) q === 'class' ? n.className = v : q in n && q !== 'list' ? n[q] = v : n.setAttribute(q, v); n.append(...k.filter(x => x != null)); return n; };
 const usd = (n, d = 0) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -114,11 +114,11 @@ let pending = null, seen = new Set();
 async function news(first) {
   try {
     const j = await json('/api/news'); S.newsAt = j.at; S.sources = j.sources; const add = j.items.filter(n => !S.news.some(o => o.id === n.id));
-    if (first || !S.news.length || scrollY < 200) { put(j.items, first ? [] : add); } else if (add.length) { if (!pending || pending[1].length !== add.length) breaking(add.filter(n => !pending || !pending[1].some(o => o.id === n.id))); pending = [j.items, add]; const b = $('fresh'); b.hidden = false; b.textContent = add.length === 1 ? 'Show 1 new story' : `Show ${add.length} new stories`; } else put(j.items, []);
+    if (first || !S.news.length || scrollY < 200) { put(j.items, first ? [] : add); } else if (add.length) { pending = [j.items, add]; const b = $('fresh'); b.hidden = false; b.textContent = add.length === 1 ? 'Show 1 new story' : `Show ${add.length} new stories`; } else put(j.items, []);
     stat();
   } catch { if (!S.news.length) { $('wstat').textContent = 'The news feeds are not answering. Trying again in a moment.'; $('lead').replaceChildren(); setTimeout(() => news(true), 6e3); return; } $('wstat').textContent = `Feeds are slow right now. Showing stories from ${agoL(S.newsAt)}.`; }
 }
-function put(items, add) { S.news = items; seen = new Set(add.map(n => n.id)); if (!S.news.some(n => n.id === S.sel)) S.sel = null; $('fresh').hidden = true; pending = null; opts(); wire(); lead(); tape(); beats(); chart(); if (ch === 2 && si < 0) nextStory(); if (add.length) breaking(add); seen.clear(); }
+function put(items, add) { S.news = items; seen = new Set(add.map(n => n.id)); if (!S.news.some(n => n.id === S.sel)) S.sel = null; $('fresh').hidden = true; pending = null; opts(); wire(); lead(); tape(); beats(); chart(); if (ch === 2 && si < 0) nextStory(); seen.clear(); }
 $('fresh').onclick = () => { if (!pending) return; const [a, b] = pending; put(a, []); seen = new Set(b.map(n => n.id)); wire(); seen.clear(); };
 function stat() { if (!S.sources) return; const ok = S.sources.filter(s => s.n).length; $('wstat').textContent = `Checked ${agoL(S.newsAt)} across ${ok} newsrooms`; }
 function opts() {

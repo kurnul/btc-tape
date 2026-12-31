@@ -6,6 +6,8 @@ const usd = h => '$' + (h * 100).toLocaleString('en-US'), way = d => d === 'u' ?
 const R = [
   [/^greet-([man])$/, m => `Good ${{ m: 'morning', a: 'afternoon', n: 'evening' }[m[1]]}. I'm Bitcoinia, and this is the Bitcoin News Network.`],
   [/^back$/, () => "You're watching the Bitcoin News Network. Here's where things stand."],
+  [/^top-([0-3])$/, m => ["This is the Bitcoin News Network. I'm Bitcoinia, and we're live.", "You're live with Bitcoinia, on the Bitcoin News Network.", "I'm Bitcoinia. If you're just joining us, here's what's moving Bitcoin.", "Welcome back to the Bitcoin News Network. Let's get to the headlines."][m[1]]],
+  [/^stay-([0-2])$/, m => ["More Bitcoin news in just a moment.", "Stay with us. There's more on the way.", "You're up to date. We'll be right back with more."][m[1]]],
   [/^out$/, () => "That's the latest for now. Stay right there. The news doesn't stop, and neither do I."],
   [/^price-(\d{2,5})$/, m => `Bitcoin is trading at about ${usd(+m[1])}.`],
   [/^day-([ud])-(\d{1,3})$/, m => `That's ${way(m[1])} ${(m[2] / 10).toFixed(1)}% in the last 24 hours.`],

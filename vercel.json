@@ -31,6 +31,12 @@
       "maxDuration": 60,
       "includeFiles": "voice/{kokoro.onnx,vocab.json,bitcoinia.f32}",
       "excludeFiles": "node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32}/**,node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**"
+    },
+    "api/show.js": {
+      "memory": 2048,
+      "maxDuration": 120,
+      "includeFiles": "{voice/{kokoro.onnx,vocab.json,bitcoinia.f32},public/voice/index.json}",
+      "excludeFiles": "node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32}/**,node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**"
     }
   }
 }

@@ -37,6 +37,12 @@ function image(x) {
   const p = m && https(dec(m[1])); return p ? p.href : null;
 }
 function short(s, n = 170) { if (s.length <= n) return s; const c = s.slice(0, n); return c.slice(0, c.lastIndexOf(' ')).replace(/[\s,;:.–—-]+$/, '') + '…'; }
+// The first whole sentence or two of the publisher's own feed summary, for the anchor to read. Nothing cut mid-sentence.
+export function gist(b, t) {
+  const c = b.replace(/\s*(The post\b.*appeared first on.*|This post\b.*|\[…\]|\[\.\.\.\]|Read more.*)$/i, '').trim(), out = []; let n = 0;
+  for (const q of c.split(/(?<=[a-z0-9%)”"'’][.!?][”"’]?)\s+(?=[“"A-Z0-9$])/)) { if (!/[.!?][”"’]?$/.test(q) || /(…|\.\.\.)$/.test(q) || n + q.length > 235) break; out.push(q); n += q.length + 1; if (n > 120) break; }
+  const g = out.join(' '); return g.length >= 40 && g.toLowerCase() !== t.toLowerCase() ? g : '';
+}
 export function parse(xml, source, only) {
   const out = [];
   for (const [, x] of xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/gi)) {
@@ -46,7 +52,7 @@ export function parse(xml, source, only) {
     const cats = [...x.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)].map(m => text(m[1])).join(' | ');
     if (!only && !BTC.test(t) && !BTC.test(cats) && !BTC.test(body.slice(0, 220))) continue;
     const beats = BEATS.filter(([, re]) => re.test(t)).map(b => b[0]);
-    out.push({ t, u, s: source, d, x: short(body), i: image(x), b: beats.length ? beats : ['markets'] });
+    out.push({ t, u, s: source, d, x: short(body), g: gist(body, t), i: image(x), b: beats.length ? beats : ['markets'] });
   }
   return out;
 }
