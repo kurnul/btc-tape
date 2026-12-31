@@ -213,7 +213,7 @@ let CA = $('cav').textContent.trim();
 async function coin() {
   let c; try { c = await (await fetch('/coin.json', { cache: 'no-cache' })).json(); } catch { return; }
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(c.contract || '')) return;
-  CA = c.contract; $('cav').textContent = CA; document.querySelectorAll('[data-full]').forEach(n => n.textContent = CA); document.querySelectorAll('[data-short]').forEach(n => n.textContent = CA.slice(0, 4) + '…' + CA.slice(-4));
+  CA = c.contract; $('cav').textContent = CA; document.querySelectorAll('[data-short]').forEach(n => n.textContent = CA.slice(0, 4) + '…' + CA.slice(-4));
   if (c.ticker) $('coinh').textContent = 'The $' + c.ticker.replace(/^\$/, '') + ' coin';
   if (/^https:\/\/([\w-]+\.)*(pump|etchy)\.fun\//.test(c.buy)) document.querySelectorAll('[data-buy]').forEach(a => a.href = c.buy);
 }
