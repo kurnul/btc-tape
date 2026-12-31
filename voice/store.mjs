@@ -1,7 +1,7 @@
 // One shelf of finished audio for every visitor: made once, kept in Vercel's runtime cache, handed out by the CDN.
 import { getCache } from '@vercel/functions';
 import { speak, mp3, SR } from './voice.mjs';
-const V = 'v2', DAILY = 420, warm = new Map(), busy = new Map();   // DAILY: seconds of new speech a day, to stay inside the plan
+const V = 'v2', DAILY = 300, warm = new Map(), busy = new Map();   // DAILY: seconds of new speech a day, to stay inside the plan
 const c = () => { try { return getCache(); } catch { return null; } };
 export const read = async k => { try { return await c()?.get(V + ':' + k) ?? null; } catch { return null; } };
 export const write = async (k, v, ttl) => { try { await c()?.set(V + ':' + k, v, { ttl }); } catch (e) { console.warn('cache', String(e)); } };
