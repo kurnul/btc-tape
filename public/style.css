@@ -146,3 +146,4 @@ footer .wrap{flex-direction:column;gap:18px}select{max-width:42%}.knob{width:80p
 .reopen{position:fixed;right:20px;bottom:20px;z-index:18;height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--or);color:#160b00;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5)}.reopen[hidden]{display:none}
 .btn[hidden]{display:none}
 @media(max-width:700px){.dock{width:212px;right:12px;bottom:12px}.dockv{height:133px}.dockv .studio{transform:scale(.2356)}.dock p{font-size:13px;padding:8px 11px 10px;min-height:54px}.reopen{right:12px;bottom:12px}.dockv .snd{transform:scale(2.5)}}
+.ots:empty{display:none}
