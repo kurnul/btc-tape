@@ -1,4 +1,4 @@
-# BTC Tape
+# BNN, Bitcoin News Network
 
 Live Bitcoin news next to the live price.
 

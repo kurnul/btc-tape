@@ -4,7 +4,6 @@ const FEEDS = [
   ['Cointelegraph', 'https://cointelegraph.com/rss/tag/bitcoin', true],
   ['Bitcoin Magazine', 'https://bitcoinmagazine.com/feed', true],
   ['Bitcoin.com News', 'https://news.bitcoin.com/feed/'],
-  ['The Block', 'https://www.theblock.co/rss.xml'],
   ['Decrypt', 'https://decrypt.co/feed'],
   ['Blockworks', 'https://blockworks.co/feed'],
   ['CryptoSlate', 'https://cryptoslate.com/feed/'],
@@ -16,7 +15,7 @@ const FEEDS = [
 const BTC = /\b(bitcoin|btc|bitcoin's|satoshi|saylor|microstrategy|halving|hash ?rate|bitcoin miners?|lightning network|ibit)\b/i;
 const BEATS = [
   ['etfs', /\betfs?\b|\bibit\b|\bfbtc\b|blackrock|grayscale|\b(in|out)flows?\b/i],
-  ['policy', /\bsec\b|cftc|\bfed\b|federal reserve|senat|congress|\bbill\b|\blaws?\b|court|judge|regulat|\btax|\bban(s|ned)?\b|sanction|trump|parliament|minist|licen[cs]e|\bfbi\b|\bdoj\b|lawsuit|strategic (bitcoin )?reserve|central bank/i],
+  ['policy', /\bsec\b|cftc|\bfed\b|federal reserve|senat|congress|\bbill\b|\blaws?\b|court|judge|regulat|(?<!\.)\btax|\bban(s|ned)?\b|sanction|trump|parliament|minist|licen[cs]e|\bfbi\b|\bdoj\b|lawsuit|strategic (bitcoin )?reserve|central bank/i],
   ['mining', /\bmin(er|ers|ing)\b|hash ?(rate|price)|difficulty|halving|\bmara\b|\briot\b|cleanspark|bitmain|\basics?\b/i],
   ['companies', /saylor|microstrategy|\bstrategy('s)?\b|coinbase|metaplanet|tether|binance|kraken|\bipo\b|acqui|treasury (firm|compan)|\bceo\b|robinhood|\bblock inc|stripe|paypal|tesla|gamestop/i],
   ['network', /lightning|taproot|\bbip\b|bitcoin core|\bnodes?\b|quantum|wallets?\b|hack|exploit|layer.?2|ordinals|runes|protocol|soft fork|satoshi/i],

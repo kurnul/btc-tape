@@ -1,4 +1,4 @@
-export const UA = { 'user-agent': 'Mozilla/5.0 (compatible; BTCTape/1.0; RSS reader)', accept: '*/*' };
+export const UA = { 'user-agent': 'Mozilla/5.0 (compatible; BitcoinNewsNetwork/1.0; RSS reader)', accept: '*/*' };
 export async function get(url, type = 'json', ms = 6000) {
   const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(ms) });
   if (!r.ok) throw new Error(url + ' ' + r.status);

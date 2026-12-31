@@ -50,7 +50,7 @@ function setPrice(p) {
   if (S.o) {
     const c = (p / S.o - 1) * 100; for (const i of ['navc', 'tvd']) { $(i).textContent = pct(c); $(i).className = (i === 'navc' ? 'chg ' : '') + dir(c); }
     const h = Math.abs(c) < .3 ? 'Bitcoin is flat over 24 hours.' : `Bitcoin is ${c > 0 ? 'up' : 'down'} ${Math.abs(c).toFixed(1)}% in 24 hours.`;
-    if ($('h1').textContent !== h) $('h1').textContent = h; document.title = `${usd(p)} ${pct(c)} | BTC Tape`;
+    if ($('h1').textContent !== h) $('h1').textContent = h; document.title = `${usd(p)} ${pct(c)} | Bitcoin News Network`;
   }
   drawTV();
 }
@@ -208,7 +208,7 @@ $('tv').onclose = () => $('tvf').replaceChildren(); $('tvx').onclick = () => $('
 /* ---- coin: everything comes from coin.json. Set live, ticker, contract and buy at launch ---- */
 async function coin() {
   let c; try { c = await (await fetch('/coin.json', { cache: 'no-cache' })).json(); } catch { return; } if (!c.live || !c.contract) return;
-  $('coinh').textContent = `${c.ticker ? '$' + c.ticker.replace(/^\$/, '') : 'The coin'} is live on Etchy`; $('coinp').textContent = 'BTC Tape has its own coin: a Bitcoin Rune that trades on Solana, launched through Etchy. This is the only contract address. Check it before you trade.';
+  $('coinh').textContent = `${c.ticker ? '$' + c.ticker.replace(/^\$/, '') : 'The coin'} is live on Etchy`; $('coinp').textContent = 'Bitcoin News Network has its own coin: a Bitcoin Rune that trades on Solana, launched through Etchy. This is the only contract address. Check it before you trade.';
   $('cav').textContent = c.contract; $('buy').textContent = 'Buy on Etchy'; if (/^https:\/\/([\w-]+\.)*etchy\.fun\//.test(c.buy)) $('buy').href = c.buy;
   const b = $('copy'); b.hidden = false; b.onclick = async () => { try { await navigator.clipboard.writeText(c.contract); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('cav')); b.textContent = 'Press copy'; } setTimeout(() => b.textContent = 'Copy address', 1600); };
 }
