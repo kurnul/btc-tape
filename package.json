@@ -1,1 +1,14 @@
-{"name":"btc-tape","private":true,"type":"module","engines":{"node":"22.x"}}
+{
+  "name": "btc-tape",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "dependencies": {
+    "@breezystack/lamejs": "^1.2.7",
+    "@vercel/functions": "^4.0.10",
+    "onnxruntime-node": "^1.31.1",
+    "phonemizer": "^1.2.1"
+  }
+}

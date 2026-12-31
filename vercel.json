@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "headers": [
     {
-      "source": "/(img|fonts)/(.*)",
+      "source": "/(img|fonts|voice)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -24,5 +24,13 @@
       ]
     }
   ],
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "functions": {
+    "api/say.js": {
+      "memory": 2048,
+      "maxDuration": 60,
+      "includeFiles": "voice/{kokoro.onnx,vocab.json,bitcoinia.f32}",
+      "excludeFiles": "node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32}/**,node_modules/onnxruntime-node/bin/napi-v6/linux/arm64/**"
+    }
+  }
 }
