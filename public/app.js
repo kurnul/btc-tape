@@ -1,3 +1,4 @@
+import { start as goLive, onAir, breaking } from './ticker.js';
 const $ = i => document.getElementById(i);
 const el = (t, a = {}, ...k) => { const n = document.createElement(t); for (const [q, v] of Object.entries(a)) if (v != null && v !== false) q === 'class' ? n.className = v : q in n && q !== 'list' ? n[q] = v : n.setAttribute(q, v); n.append(...k.filter(x => x != null)); return n; };
 const usd = (n, d = 0) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -86,13 +87,13 @@ function at(ms) {
 const move = n => { const a = at(n.d); return a && S.p ? (S.p / a - 1) * 100 : null; };
 
 /* ---- monitor ---- */
-let ch = 0, hold = calm, timer;
-function tune(n) { ch = (n + 4) % 4; document.querySelectorAll('.ch').forEach((c, i) => { c.classList.toggle('on', i === ch); c.inert = i !== ch; }); if (ch === 1) nextStory(); if (ch === 0) drawTV(); clearTimeout(timer); if (!hold) timer = setTimeout(() => tune(ch + 1), ch === 0 ? 11e3 : 7e3); }
+let ch = 0;
+function tune(n) { ch = (n + 5) % 5; document.querySelectorAll('.ch').forEach((c, i) => { c.classList.toggle('on', i === ch); if (i) c.inert = i !== ch; }); onAir(ch === 0); if (ch === 2) nextStory(); if (ch === 1) drawTV(); }
+setInterval(() => ch === 2 && nextStory(), 7e3);
 let si = -1; function nextStory() { if (!S.news.length) return; si = (si + 1) % Math.min(6, S.news.length); const n = S.news[si]; $('tvt').textContent = n.t; $('tvs').textContent = `${n.s}, ${agoL(n.d)}`; $('tvw').href = n.u; }
 $('prev').onclick = () => tune(ch - 1); $('next').onclick = () => tune(ch + 1);
-$('hold').onclick = () => { hold = !hold; $('hold').setAttribute('aria-pressed', hold); tune(ch); };
 function drawTV() {
-  if (ch !== 0 || !S.c['24h']) return; const x = $('tvc').getContext('2d'), c = S.c['24h'].map(k => k[1]); if (S.p) c.push(S.p);
+  if (ch !== 1 || !S.c['24h']) return; const x = $('tvc').getContext('2d'), c = S.c['24h'].map(k => k[1]); if (S.p) c.push(S.p);
   x.clearRect(0, 0, 900, 560); const lo = Math.min(...c), hi = Math.max(...c), X = i => 44 + i / (c.length - 1) * 800, Y = v => 500 - (v - lo) / (hi - lo || 1) * 300;
   x.strokeStyle = 'rgba(157,191,171,.16)'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(44, 200 + i * 100); x.lineTo(856, 200 + i * 100); x.stroke(); }
   x.beginPath(); c.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(0), Y(v))); x.strokeStyle = '#f7931a'; x.lineWidth = 6; x.lineJoin = 'round'; x.shadowColor = '#f7931a'; x.shadowBlur = 22; x.stroke();
@@ -113,12 +114,12 @@ let pending = null, seen = new Set();
 async function news(first) {
   try {
     const j = await json('/api/news'); S.newsAt = j.at; S.sources = j.sources; const add = j.items.filter(n => !S.news.some(o => o.id === n.id));
-    if (first || !S.news.length || scrollY < 200) { put(j.items, first ? [] : add); } else if (add.length) { pending = [j.items, add]; const b = $('fresh'); b.hidden = false; b.textContent = add.length === 1 ? 'Show 1 new story' : `Show ${add.length} new stories`; } else put(j.items, []);
+    if (first || !S.news.length || scrollY < 200) { put(j.items, first ? [] : add); } else if (add.length) { if (!pending || pending[1].length !== add.length) breaking(add.filter(n => !pending || !pending[1].some(o => o.id === n.id))); pending = [j.items, add]; const b = $('fresh'); b.hidden = false; b.textContent = add.length === 1 ? 'Show 1 new story' : `Show ${add.length} new stories`; } else put(j.items, []);
     stat();
   } catch { if (!S.news.length) { $('wstat').textContent = 'The news feeds are not answering. Trying again in a moment.'; $('lead').replaceChildren(); setTimeout(() => news(true), 6e3); return; } $('wstat').textContent = `Feeds are slow right now. Showing stories from ${agoL(S.newsAt)}.`; }
 }
-function put(items, add) { S.news = items; seen = new Set(add.map(n => n.id)); if (!S.news.some(n => n.id === S.sel)) S.sel = null; $('fresh').hidden = true; pending = null; opts(); wire(); lead(); tape(); beats(); chart(); if (ch === 1 && si < 0) nextStory(); seen.clear(); }
-$('fresh').onclick = () => pending && put(...pending);
+function put(items, add) { S.news = items; seen = new Set(add.map(n => n.id)); if (!S.news.some(n => n.id === S.sel)) S.sel = null; $('fresh').hidden = true; pending = null; opts(); wire(); lead(); tape(); beats(); chart(); if (ch === 2 && si < 0) nextStory(); if (add.length) breaking(add); seen.clear(); }
+$('fresh').onclick = () => { if (!pending) return; const [a, b] = pending; put(a, []); seen = new Set(b.map(n => n.id)); wire(); seen.clear(); };
 function stat() { if (!S.sources) return; const ok = S.sources.filter(s => s.n).length; $('wstat').textContent = `Checked ${agoL(S.newsAt)} across ${ok} newsrooms`; }
 function opts() {
   const cur = $('src').value, names = [...new Set(S.news.map(n => n.s))].sort(); $('src').replaceChildren(new Option('All sources', ''), ...names.map(n => new Option(n, n))); $('src').value = names.includes(cur) ? cur : ''; S.src = $('src').value;
@@ -221,7 +222,7 @@ document.querySelectorAll('[data-copy]').forEach(b => { const s = b.querySelecto
 coin(); setInterval(() => document.hidden || coin(), 6e4);
 
 /* ---- keep it live ---- */
-opts(); tune(0); socket(); news(true); chain(); market('24h').then(() => { wire(); lead(); tape(); }); market('7d').then(() => { wire(); lead(); });
+opts(); goLive(S, move, at); tune(0); socket(); news(true); chain(); market('24h').then(() => { wire(); lead(); tape(); }); market('7d').then(() => { wire(); lead(); });
 const every = (ms, f) => setInterval(() => document.hidden || f(), ms);
 every(3e4, () => news()); every(2e4, () => { market('24h'); if (S.r !== '24h') market(S.r); }); every(2e4, chain); every(3e5, () => market('7d')); every(1e4, () => { stat(); drawChain(S.chain?.blocks[0]?.h); });
 every(6e4, () => { wire(); if (!$('lead').contains(document.activeElement)) lead(); });
