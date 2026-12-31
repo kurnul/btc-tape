@@ -1,4 +1,4 @@
-import { start as goLive, onAir, breaking } from './ticker.js';
+import { start as goLive, onAir, breaking } from './anchor.js';
 const $ = i => document.getElementById(i);
 const el = (t, a = {}, ...k) => { const n = document.createElement(t); for (const [q, v] of Object.entries(a)) if (v != null && v !== false) q === 'class' ? n.className = v : q in n && q !== 'list' ? n[q] = v : n.setAttribute(q, v); n.append(...k.filter(x => x != null)); return n; };
 const usd = (n, d = 0) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
