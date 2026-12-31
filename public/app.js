@@ -63,10 +63,10 @@ function socket() {
   ws.onclose = () => { S.wsAt = 0; setTimeout(socket, back = Math.min(back * 2, 3e4)); };
   socket.ws = ws;
 }
-/* when the stream is blocked or down, ask Coinbase directly every 5 seconds */
+/* when the stream is blocked or down, read the price through our own server */
 async function poll() {
   if (document.hidden || Date.now() - S.wsAt < 8e3) return;
-  try { const j = await (await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats', { signal: AbortSignal.timeout(4500) })).json(); if (!+j.last || Date.now() - S.wsAt < 8e3) return; S.pollAt = Date.now(); Object.assign(S, { o: +j.open, h: +j.high, l: +j.low, v: +j.volume }); setPrice(+j.last); live(true); $('conn').title = 'Price from Coinbase, refreshed every 5 seconds'; }
+  try { const j = await json('/api/market?r=1h'); if (Date.now() - S.wsAt < 8e3) return; S.pollAt = Date.now(); S.c['1h'] = j.c; Object.assign(S, { o: j.s.o, h: j.s.h, l: j.s.l, v: j.s.v }); setPrice(j.s.p); live(true); $('conn').title = `Price from ${j.s.src}, refreshed every few seconds`; if (S.r === '1h') chart(); }
   catch { if (Date.now() - (S.pollAt || 0) > 3e4) live(false); }
 }
 setInterval(poll, 5e3); setTimeout(poll, 2500);
@@ -194,7 +194,7 @@ const slide = d => $('cards').scrollBy({ left: d * $('cards').clientWidth * .8, 
 /* ---- network ---- */
 async function chain() {
   let j; try { j = await json('/api/chain'); } catch { if (!S.chain) $('cstat').textContent = 'Network data is unavailable right now. Trying again shortly.'; return; }
-  const top = S.chain?.blocks[0]?.h; S.chain = j; drawChain(top);
+  const top = S.chain?.blocks[0]?.h, first = !S.chain; S.chain = j; drawChain(top); if (first) chart();
 }
 function drawChain(prev) {
   const j = S.chain; if (!j) return; const b = j.blocks[0];

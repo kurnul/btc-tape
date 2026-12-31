@@ -22,6 +22,6 @@ export default async function handler(req, res) {
   const k = R[req.query.r] ? req.query.r : '24h';
   try {
     const [c, s] = await Promise.all([coinbase(R[k]).then(c => { if (c.length < 10) throw 0; return c; }).catch(() => kraken(R[k])), stats()]);
-    send(res, { at: Date.now(), r: k, c, s }, k === '1h' || k === '24h' ? 10 : 60, 300);
+    send(res, { at: Date.now(), r: k, c, s }, k === '1h' ? 4 : k === '24h' ? 10 : 60, 300);
   } catch (e) { console.error(String(e)); res.setHeader('Cache-Control', 'no-store'); res.status(502).json({ error: 'Price source unavailable' }); }
 }
