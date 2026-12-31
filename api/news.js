@@ -42,7 +42,8 @@ export function parse(xml, source, only) {
   for (const [, x] of xml.matchAll(/<item[\s>]([\s\S]*?)<\/item>/gi)) {
     const t = text(tag(x, 'title')), u = cleanLink(tag(x, 'link') || ''), d = Date.parse(text(tag(x, 'pubDate') || tag(x, 'dc:date')));
     if (!t || !u || !d || d > Date.now() + 6e5) continue;
-    const body = text(tag(x, 'description')), cats = [...x.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)].map(m => text(m[1])).join(' | ');
+    let body = text(tag(x, 'description')); if (body.startsWith(source)) body = body.slice(source.length).trim(); if (body.startsWith(t)) body = body.slice(t.length).trim();
+    const cats = [...x.matchAll(/<category[^>]*>([\s\S]*?)<\/category>/gi)].map(m => text(m[1])).join(' | ');
     if (!only && !BTC.test(t) && !BTC.test(cats) && !BTC.test(body.slice(0, 220))) continue;
     const beats = BEATS.filter(([, re]) => re.test(t)).map(b => b[0]);
     out.push({ t, u, s: source, d, x: short(body), i: image(x), b: beats.length ? beats : ['markets'] });

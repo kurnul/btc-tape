@@ -60,12 +60,19 @@ function socket() {
   let ws; try { ws = new WebSocket('wss://ws-feed.exchange.coinbase.com'); } catch { return; }
   ws.onopen = () => ws.send(JSON.stringify({ type: 'subscribe', product_ids: ['BTC-USD'], channels: ['ticker'] }));
   ws.onmessage = e => { const m = JSON.parse(e.data); if (m.type !== 'ticker') return; back = 1e3; S.wsAt = Date.now(); if (!conn) live(true); S.o = +m.open_24h; S.h = +m.high_24h; S.l = +m.low_24h; S.v = +m.volume_24h; setPrice(+m.price); };
-  ws.onclose = () => { live(false); setTimeout(socket, back = Math.min(back * 2, 3e4)); };
+  ws.onclose = () => { S.wsAt = 0; setTimeout(socket, back = Math.min(back * 2, 3e4)); };
   socket.ws = ws;
 }
+/* when the stream is blocked or down, ask Coinbase directly every 5 seconds */
+async function poll() {
+  if (document.hidden || Date.now() - S.wsAt < 8e3) return;
+  try { const j = await (await fetch('https://api.exchange.coinbase.com/products/BTC-USD/stats', { signal: AbortSignal.timeout(4500) })).json(); if (!+j.last || Date.now() - S.wsAt < 8e3) return; S.pollAt = Date.now(); Object.assign(S, { o: +j.open, h: +j.high, l: +j.low, v: +j.volume }); setPrice(+j.last); live(true); $('conn').title = 'Price from Coinbase, refreshed every 5 seconds'; }
+  catch { if (Date.now() - (S.pollAt || 0) > 3e4) live(false); }
+}
+setInterval(poll, 5e3); setTimeout(poll, 2500);
 setInterval(() => { if (S.wsAt && Date.now() - S.wsAt > 45e3 && socket.ws?.readyState === 1) socket.ws.close(); }, 15e3);
 async function market(r) {
-  try { const j = await json('/api/market?r=' + r); S.c[r] = j.c; if (Date.now() - S.wsAt > 2e4) { Object.assign(S, { o: j.s.o, h: j.s.h, l: j.s.l, v: j.s.v }); setPrice(j.s.p); if (Date.now() - j.at < 9e4) $('conn').title = `Price from ${j.s.src}, refreshed every 20 seconds`; }
+  try { const j = await json('/api/market?r=' + r); S.c[r] = j.c; if (Date.now() - Math.max(S.wsAt, S.pollAt || 0) > 2e4) { Object.assign(S, { o: j.s.o, h: j.s.h, l: j.s.l, v: j.s.v }); setPrice(j.s.p); if (Date.now() - j.at < 9e4) $('conn').title = `Price from ${j.s.src}, refreshed every 20 seconds`; }
     if (r === S.r) chart(); if (r === '24h') flag(); return true; } catch { if (r === S.r && !S.c[r]) $('plot').dataset.err = 1; return false; }
 }
 function flag() {
