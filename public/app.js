@@ -95,8 +95,8 @@ function drawTV() {
   if (ch !== 0 || !S.c['24h']) return; const x = $('tvc').getContext('2d'), c = S.c['24h'].map(k => k[1]); if (S.p) c.push(S.p);
   x.clearRect(0, 0, 900, 560); const lo = Math.min(...c), hi = Math.max(...c), X = i => 44 + i / (c.length - 1) * 800, Y = v => 500 - (v - lo) / (hi - lo || 1) * 300;
   x.strokeStyle = 'rgba(157,191,171,.16)'; x.lineWidth = 2; for (let i = 0; i < 4; i++) { x.beginPath(); x.moveTo(44, 200 + i * 100); x.lineTo(856, 200 + i * 100); x.stroke(); }
-  x.beginPath(); c.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(0), Y(v))); x.strokeStyle = '#ff8a1e'; x.lineWidth = 6; x.lineJoin = 'round'; x.shadowColor = '#ff8a1e'; x.shadowBlur = 22; x.stroke();
-  const g = x.createLinearGradient(0, 200, 0, 540); g.addColorStop(0, 'rgba(255,138,30,.3)'); g.addColorStop(1, 'rgba(255,138,30,0)'); x.shadowBlur = 0; x.lineTo(844, 560); x.lineTo(44, 560); x.fillStyle = g; x.fill();
+  x.beginPath(); c.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(0), Y(v))); x.strokeStyle = '#f7931a'; x.lineWidth = 6; x.lineJoin = 'round'; x.shadowColor = '#f7931a'; x.shadowBlur = 22; x.stroke();
+  const g = x.createLinearGradient(0, 200, 0, 540); g.addColorStop(0, 'rgba(247,147,26,.3)'); g.addColorStop(1, 'rgba(247,147,26,0)'); x.shadowBlur = 0; x.lineTo(844, 560); x.lineTo(44, 560); x.fillStyle = g; x.fill();
   x.beginPath(); x.arc(X(c.length - 1), Y(c.at(-1)), 11, 0, 7); x.fillStyle = '#fff3e2'; x.fill();
 }
 
@@ -163,9 +163,9 @@ function chart() {
   for (let p = Math.ceil(lo / step) * step; p < hi; p += step) out.push(sv('line', { class: 'g', x1: 0, x2: w - pr, y1: Y(p), y2: Y(p) }), sv('text', { x: w - pr + 12, y: Y(p) + 4 }, usd(p, step < 1 ? 1 : 0)));
   const nx = w < 600 ? 3 : 6; for (let i = 0; i < nx; i++) { const t = t0 + (t1 - t0) * (i + .5) / nx; out.push(sv('text', { x: X(t), y: h - 4, 'text-anchor': 'middle' }, when(t, r))); }
   const line = d.map((k, i) => (i ? 'L' : 'M') + X(k[0]).toFixed(1) + ' ' + Y(k[1]).toFixed(1)).join('');
-  out.push(sv('defs', {}, sv('linearGradient', { id: 'fill', x1: 0, x2: 0, y1: 0, y2: 1 }, sv('stop', { offset: 0, 'stop-color': '#ff8a1e', 'stop-opacity': .24 }), sv('stop', { offset: 1, 'stop-color': '#ff8a1e', 'stop-opacity': 0 }))),
-    sv('path', { d: line + `L${X(t1)} ${h - pb}L0 ${h - pb}Z`, fill: 'url(#fill)' }), sv('path', { d: line, fill: 'none', stroke: '#ff8a1e', 'stroke-width': 2, 'stroke-linejoin': 'round' }), sv('circle', { cx: X(t1), cy: Y(v.at(-1)), r: 4.5, fill: '#ff8a1e' }));
-  const cross = sv('line', { y1: pt, y2: h - pb, stroke: '#efe7d4', 'stroke-opacity': .5, visibility: 'hidden' }), dotm = sv('circle', { r: 5, fill: '#ff8a1e', stroke: '#101a16', 'stroke-width': 2, visibility: 'hidden' }); out.push(cross, dotm);
+  out.push(sv('defs', {}, sv('linearGradient', { id: 'fill', x1: 0, x2: 0, y1: 0, y2: 1 }, sv('stop', { offset: 0, 'stop-color': '#f7931a', 'stop-opacity': .24 }), sv('stop', { offset: 1, 'stop-color': '#f7931a', 'stop-opacity': 0 }))),
+    sv('path', { d: line + `L${X(t1)} ${h - pb}L0 ${h - pb}Z`, fill: 'url(#fill)' }), sv('path', { d: line, fill: 'none', stroke: '#f7931a', 'stroke-width': 2, 'stroke-linejoin': 'round' }), sv('circle', { cx: X(t1), cy: Y(v.at(-1)), r: 4.5, fill: '#f7931a' }));
+  const cross = sv('line', { y1: pt, y2: h - pb, stroke: '#efe7d4', 'stroke-opacity': .5, visibility: 'hidden' }), dotm = sv('circle', { r: 5, fill: '#f7931a', stroke: '#101a16', 'stroke-width': 2, visibility: 'hidden' }); out.push(cross, dotm);
   const groups = []; for (const n of [...S.news].reverse()) { const t = n.d / 1000; if (t < t0 || t > t1) continue; const x = X(t), g = groups.at(-1); if (g && x - g.x0 < 32) g.n.push(n); else groups.push({ x0: x, n: [n] }); }
   const y = h - pb + 20; for (const g of groups) { g.x = Math.max(11, g.n.reduce((s, n) => s + X(n.d / 1000), 0) / g.n.length); g.el = sv('g', { class: 'pin' }, sv('line', { x1: g.x, x2: g.x, y1: y - 11, y2: y - 20, stroke: '#efe7d4', 'stroke-opacity': .5 }), sv('circle', { cx: g.x, cy: y, r: 11 }), sv('text', { x: g.x, y: y + 4, 'text-anchor': 'middle' }, String(g.n.length))); out.push(g.el); }
   svg.replaceChildren(...out); const c0 = (v.at(-1) / v[0] - 1) * 100; svg.setAttribute('aria-label', `Bitcoin over ${RANGE[r]}: ${usd(v.at(-1))}, ${pct(c0)}. ${groups.reduce((s, g) => s + g.n.length, 0)} headlines marked.`);
