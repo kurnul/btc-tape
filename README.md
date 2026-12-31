@@ -2,4 +2,4 @@
 
 Live Bitcoin news next to the live price.
 
-At launch, edit `public/coin.json`: set `live` to true and fill in `ticker`, `contract` and `buy`.
+The coin address and buy link live in `public/coin.json` (and as defaults in `public/index.html`).

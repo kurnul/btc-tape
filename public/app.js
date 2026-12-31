@@ -208,13 +208,16 @@ function drawChain(prev) {
   $('facts').replaceChildren(...f);
 }
 
-/* ---- coin: everything comes from coin.json. Set live, ticker, contract and buy at launch ---- */
+/* ---- coin: coin.json holds the contract address and the buy link ---- */
+let CA = $('cav').textContent.trim();
 async function coin() {
-  let c; try { c = await (await fetch('/coin.json', { cache: 'no-cache' })).json(); } catch { return; } if (!c.live || !c.contract) return;
-  $('coinh').textContent = `${c.ticker ? '$' + c.ticker.replace(/^\$/, '') : 'The coin'} is live on Etchy`; $('coinp').textContent = 'Bitcoin News Network has its own coin: a Bitcoin Rune that trades on Solana, launched through Etchy. This is the only contract address. Check it before you trade.';
-  $('cav').textContent = c.contract; $('buy').textContent = 'Buy on Etchy'; if (/^https:\/\/([\w-]+\.)*etchy\.fun\//.test(c.buy)) $('buy').href = c.buy;
-  const b = $('copy'); b.hidden = false; b.onclick = async () => { try { await navigator.clipboard.writeText(c.contract); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('cav')); b.textContent = 'Press copy'; } setTimeout(() => b.textContent = 'Copy address', 1600); };
+  let c; try { c = await (await fetch('/coin.json', { cache: 'no-cache' })).json(); } catch { return; }
+  if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(c.contract || '')) return;
+  CA = c.contract; $('cav').textContent = CA; document.querySelectorAll('[data-short]').forEach(n => n.textContent = CA.slice(0, 4) + '…' + CA.slice(-4));
+  if (c.ticker) $('coinh').textContent = 'The $' + c.ticker.replace(/^\$/, '') + ' coin';
+  if (/^https:\/\/([\w-]+\.)*(pump|etchy)\.fun\//.test(c.buy)) document.querySelectorAll('[data-buy]').forEach(a => a.href = c.buy);
 }
+document.querySelectorAll('[data-copy]').forEach(b => { const s = b.querySelector('[data-said]'), was = s.textContent; b.onclick = async () => { try { await navigator.clipboard.writeText(CA); s.textContent = 'Copied'; } catch { getSelection().selectAllChildren($('cav')); $('coin').scrollIntoView(); s.textContent = 'Select and copy'; } setTimeout(() => s.textContent = was, 1600); }; });
 coin(); setInterval(() => document.hidden || coin(), 6e4);
 
 /* ---- keep it live ---- */
