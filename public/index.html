@@ -30,7 +30,7 @@
       <div class="ch on" data-ch="0"><header><span>Chart</span><span>CH 01</span></header><canvas id="tvc" width="900" height="560"></canvas><div class="tvp"><b id="tvp">–</b><i id="tvd"></i></div></div>
       <a class="ch" data-ch="1" id="tvw" target="_blank" rel="noopener"><header><span>The wire</span><span>CH 02</span></header><strong id="tvt">Waiting for the first headline</strong><em id="tvs"></em></a>
       <div class="ch" data-ch="2"><header><span>Newest block</span><span>CH 03</span></header><b class="huge" id="tvh">–</b><em id="tvb"></em></div>
-      <button class="ch" data-ch="3" data-tv><header><span>Live TV</span><span>CH 04</span></header><span class="play" aria-hidden="true"></span><strong>Bloomberg Television</strong><em>Press to watch</em></button>
+      <div class="ch" data-ch="3"><header><span>Market mood</span><span>CH 04</span></header><b class="huge" id="tvm">–</b><em id="tvn"></em></div>
       <div class="glass"></div>
     </div>
     <div class="tape" id="tape"><div class="run" id="run"></div></div>
@@ -44,7 +44,7 @@
     <h1 id="h1">Bitcoin news, live.</h1>
     <p class="price"><span id="bigp" aria-live="off">–</span></p>
     <p class="sub">Every Bitcoin story as it breaks, printed next to the price it lands on.</p>
-    <p class="acts"><a class="btn" href="#wire">Read the news</a><button class="btn ghost" data-tv>Watch live TV</button></p>
+    <p class="acts"><a class="btn" href="#wire">Read the news</a><a class="btn ghost" href="#chart">See the chart</a></p>
   </div>
 </section>
 
@@ -94,7 +94,6 @@
   <p>Headlines, images and summaries belong to their publishers, and every story links to the original. Prices from Coinbase and Kraken, network data from mempool.space, sentiment from alternative.me. Bitcoin News Network has its own coin, which has no say in which stories appear. Nothing here is financial advice.</p>
 </div></footer>
 
-<dialog id="tv" aria-label="Bloomberg Television, live"><div class="tvbar"><strong>Bloomberg Television</strong><a href="https://www.youtube.com/@markets/live" target="_blank" rel="noopener">Open on YouTube</a><button id="tvx">Close</button></div><div class="tvf" id="tvf"></div></dialog>
 <script src="/app.js" type="module"></script>
 </body>
 </html>

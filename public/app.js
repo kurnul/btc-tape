@@ -201,16 +201,12 @@ function drawChain(prev) {
   if (b) { $('cstat').textContent = `Block ${b.h.toLocaleString('en-US')} was mined ${agoL(b.t * 1000)}`; $('tvh').textContent = b.h.toLocaleString('en-US'); $('tvb').textContent = `${b.pool ? b.pool + ', ' : ''}${agoL(b.t * 1000)}, ${b.n.toLocaleString('en-US')} transactions`; }
   $('blocks').replaceChildren(...j.blocks.map(k => { const a = el('a', { href: 'https://mempool.space/block/' + k.h, target: '_blank', rel: 'noopener', title: `${(k.w / 4e4).toFixed(0)}% full` }, el('b', {}, k.h.toLocaleString('en-US')), el('small', {}, agoL(k.t * 1000)), el('small', {}, `${k.n.toLocaleString('en-US')} tx`), el('small', {}, k.pool)); a.style.setProperty('--f', Math.min(100, k.w / 4e4) + '%'); return el('li', { class: prev && k.h > prev ? 'new' : '' }, a); }));
   const f = [], card = (h, s, p, x) => f.push(el('div', { class: 'fact' }, el('h3', {}, h), el('strong', {}, s), x || null, el('p', {}, p)));
-  if (j.fng) { const m = el('div', { class: 'meter' }, el('i')); m.firstChild.style.left = j.fng.v + '%'; card('Fear and greed index', `${j.fng.v}, ${j.fng.k.toLowerCase()}`, '0 is extreme fear, 100 is extreme greed', m); }
+  if (j.fng) { $('tvm').textContent = j.fng.v; $('tvn').textContent = `${j.fng.k} on the fear and greed index`; const m = el('div', { class: 'meter' }, el('i')); m.firstChild.style.left = j.fng.v + '%'; card('Fear and greed index', `${j.fng.v}, ${j.fng.k.toLowerCase()}`, '0 is extreme fear, 100 is extreme greed', m); }
   if (j.fees) card('Fee to send now', `${+j.fees.fast.toFixed(1)} sat/vB`, `${+j.fees.hour.toFixed(1)} sat/vB if you can wait an hour`);
   if (j.hash) card('Mining power', `${(j.hash / 1e18).toFixed(0)} EH/s`, j.diff ? `Difficulty on track to change ${pct(j.diff.pct)} in ${j.diff.left.toLocaleString('en-US')} blocks` : '');
   if (b) { const left = 1050000 - b.h; if (left > 0) card('Next halving', `${left.toLocaleString('en-US')} blocks`, `About ${new Date(Date.now() + left * 6e5).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })} at ten minutes a block`); }
   $('facts').replaceChildren(...f);
 }
-
-/* ---- live tv ---- */
-document.querySelectorAll('[data-tv]').forEach(b => b.onclick = () => { $('tvf').replaceChildren(el('iframe', { src: 'https://www.youtube.com/embed/live_stream?channel=UCIALMKvObZNtJ6AmdCLP7Lg&autoplay=1', allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowFullscreen: true, title: 'Bloomberg Television live', referrerPolicy: 'strict-origin-when-cross-origin' })); $('tv').showModal(); });
-$('tv').onclose = () => $('tvf').replaceChildren(); $('tvx').onclick = () => $('tv').close(); $('tv').onclick = e => e.target === $('tv') && $('tv').close();
 
 /* ---- coin: everything comes from coin.json. Set live, ticker, contract and buy at launch ---- */
 async function coin() {
